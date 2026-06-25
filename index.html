@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Happy Birthday Janet</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: #fdf0f3;
+        font-family: "Lato", sans-serif;
+        color: #3a2030;
+        overflow-x: hidden;
+      }
+      canvas#pc {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      #s-intro {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 2rem;
+        position: relative;
+        background: #fdf0f3;
+      }
+      .intro-sub {
+        font-size: 13px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: rgba(180, 80, 110, 0.45);
+        margin-bottom: 1.2rem;
+        opacity: 0;
+        animation: fadeUp 1s ease 1.2s forwards;
+      }
+      .intro-title {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(48px, 10vw, 88px);
+        font-weight: 400;
+        font-style: italic;
+        color: #c0506a;
+        line-height: 1;
+        opacity: 0;
+        animation: fadeUp 1s ease 1.6s forwards;
+      }
+      .intro-name {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(32px, 7vw, 64px);
+        font-weight: 700;
+        color: #a03050;
+        letter-spacing: 0.05em;
+        opacity: 0;
+        animation: fadeUp 1s ease 2.1s forwards;
+        margin-top: 0.4rem;
+      }
+      .scroll-hint {
+        margin-top: 3rem;
+        color: rgba(180, 80, 110, 0.4);
+        font-size: 12px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        opacity: 0;
+        animation: fadeUp 1s ease 3s forwards;
+      }
+      .arrow-down {
+        display: block;
+        width: 1px;
+        height: 40px;
+        background: linear-gradient(
+          to bottom,
+          rgba(180, 80, 110, 0.35),
+          transparent
+        );
+        margin: 0.8rem auto 0;
+      }
+
+      .music-btn {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 999;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: #fdf0f3;
+        border: 1px solid rgba(180, 80, 110, 0.35);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s;
+        box-shadow: 0 2px 12px rgba(180, 80, 110, 0.15);
+      }
+      .music-btn:hover {
+        border-color: #c0506a;
+      }
+      .music-btn svg {
+        width: 18px;
+        height: 18px;
+        stroke: #c0506a;
+        fill: none;
+        stroke-width: 1.5;
+      }
+
+      #s-book {
+        padding: 3rem 1rem 4rem;
+        background: #fdf0f3;
+      }
+      .book-nav {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 2rem;
+      }
+      .book-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        border: 1px solid rgba(180, 80, 110, 0.35);
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .book-dot.active {
+        background: #c0506a;
+        border-color: #c0506a;
+      }
+      .book {
+        max-width: 680px;
+        margin: 0 auto;
+      }
+      .book-spread {
+        display: flex;
+        border-radius: 4px;
+        overflow: hidden;
+        min-height: 340px;
+        box-shadow: 0 8px 40px rgba(160, 60, 80, 0.1);
+      }
+      .book-spread.hidden {
+        display: none;
+      }
+      .page-left {
+        flex: 1;
+        background: #fffaf8;
+        padding: 2rem 1.5rem 2rem 2rem;
+        border-right: 3px solid #f0c8d0;
+        position: relative;
+      }
+      .page-left::before {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 18px;
+        background: linear-gradient(
+          to right,
+          rgba(200, 100, 120, 0.06),
+          transparent
+        );
+        pointer-events: none;
+      }
+      .page-right {
+        flex: 1;
+        background: #fff5f7;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+      }
+      .page-num {
+        font-size: 11px;
+        color: #c08090;
+        letter-spacing: 0.15em;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+      }
+      .note-title {
+        font-family: "Playfair Display", serif;
+        font-size: 18px;
+        color: #a03050;
+        margin-bottom: 0.8rem;
+        font-style: italic;
+      }
+      .note-body {
+        font-family: "Lato", sans-serif;
+        font-size: 13.5px;
+        color: #7a4050;
+        line-height: 1.9;
+      }
+      .page-video {
+        width: 100%;
+        flex: 1;
+        object-fit: cover;
+        border-radius: 6px;
+        display: block;
+        min-height: 200px;
+        background: #fde8ec;
+      }
+      .book-btn-row {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 1.5rem;
+      }
+      .bk-btn {
+        background: transparent;
+        border: 1px solid rgba(180, 80, 110, 0.35);
+        color: rgba(160, 60, 80, 0.75);
+        padding: 8px 22px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        transition: 0.2s;
+        font-family: "Lato", sans-serif;
+      }
+      .bk-btn:hover {
+        border-color: #c0506a;
+        color: #c0506a;
+      }
+      .bk-btn:disabled {
+        opacity: 0.25;
+        cursor: default;
+      }
+
+      #s-heart {
+        padding: 3rem 1rem 4rem;
+        background: #fdf0f3;
+        text-align: center;
+      }
+      .heart-title {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(22px, 5vw, 38px);
+        font-style: italic;
+        color: #a03050;
+        margin-bottom: 0.5rem;
+        opacity: 0;
+      }
+      .heart-sub {
+        font-size: 12px;
+        letter-spacing: 0.2em;
+        color: rgba(180, 80, 110, 0.5);
+        text-transform: uppercase;
+        margin-bottom: 2rem;
+        opacity: 0;
+      }
+      .heart-title.vis,
+      .heart-sub.vis {
+        animation: fadeUp 0.8s ease forwards;
+      }
+      .heart-gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+        justify-items: center;
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+      .gallery-item {
+        width: 100%;
+        max-width: 250px;
+        background: #fff;
+        border: 1px solid rgba(200, 100, 120, 0.15);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 14px 34px rgba(160, 60, 80, 0.08);
+        cursor: pointer;
+        transition:
+          transform 0.24s ease,
+          box-shadow 0.24s ease;
+      }
+      .gallery-item:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 42px rgba(160, 60, 80, 0.16);
+      }
+      .gallery-item img,
+      .gallery-item video {
+        width: 100%;
+        height: auto;
+        display: block;
+        object-fit: cover;
+      }
+      .gallery-item figcaption {
+        padding: 12px 10px 14px;
+        font-size: 13px;
+        color: #7a4050;
+        text-align: center;
+        letter-spacing: 0.02em;
+      }
+      .gallery-thumb {
+        position: relative;
+      }
+      .gallery-thumb.video::after {
+        content: "▶";
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 2rem;
+        text-shadow: 0 0 16px rgba(0, 0, 0, 0.4);
+        pointer-events: none;
+      }
+      .gallery-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(20, 10, 15, 0.88);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 999;
+        padding: 24px;
+      }
+      .gallery-overlay.open {
+        display: flex;
+      }
+      .gallery-viewer {
+        max-width: 90vw;
+        max-height: 90vh;
+        position: relative;
+      }
+      .gallery-viewer img,
+      .gallery-viewer video {
+        max-width: 100%;
+        max-height: 100%;
+        border-radius: 18px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      }
+      .gallery-viewer video {
+        background: #000;
+      }
+      .gallery-close {
+        position: absolute;
+        top: -14px;
+        right: -14px;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        background: rgba(20, 10, 15, 0.9);
+        color: #fff;
+        font-size: 22px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <audio id="bgMusic" loop preload="auto">
+      <source
+        src="./assets/shania_twain_-_u_are_still_the_one_(mp3.pm).mp3"
+        type="audio/mpeg"
+      />
+    </audio>
+
+    <button
+      class="music-btn"
+      id="musicBtn"
+      aria-label="Toggle music"
+      onclick="toggleMusic()"
+    >
+      <svg id="musicIcon" viewBox="0 0 24 24">
+        <path d="M9 18V5l12-2v13" />
+        <circle cx="6" cy="18" r="3" />
+        <circle cx="18" cy="16" r="3" />
+      </svg>
+    </button>
+
+    <section id="s-intro">
+      <canvas id="pc"></canvas>
+      <span class="intro-sub">a birthday celebration for</span>
+      <div class="intro-title">Happy Birthday</div>
+      <div class="intro-name">Janet</div>
+      <div class="scroll-hint">
+        scroll to continue <span class="arrow-down"></span>
+      </div>
+    </section>
+
+    <section id="s-book">
+      <div class="book-nav">
+        <div class="book-dot active" onclick="goPage(0)"></div>
+        <div class="book-dot" onclick="goPage(1)"></div>
+        <div class="book-dot" onclick="goPage(2)"></div>
+      </div>
+      <div class="book">
+        <div class="book-spread" id="pg0">
+          <div class="page-left">
+            <div class="page-num">Page one</div>
+            <div class="note-title">To my love, on her day</div>
+            <div class="note-body">
+              Happy birthday to the love of my life. You're my one and only, and
+              you deserve a day as incredible as you are.<br /><br />Every
+              moment with you feels like a gift I never knew I needed. Thank you
+              for being you.
+            </div>
+          </div>
+          <div class="page-right">
+            <video
+              class="page-video"
+              src="./assets/page1.mp4"
+              autoplay
+              muted
+              loop
+              playsinline
+            ></video>
+          </div>
+        </div>
+        <div class="book-spread hidden" id="pg1">
+          <div class="page-left">
+            <div class="page-num">Page two</div>
+            <div class="note-title">The little things</div>
+            <div class="note-body">
+              Your laugh is my favourite sound. The way you light up a room
+              without even trying, the warmth you bring to everyone around you —
+              it never gets old.<br /><br />I fall for you a little more every
+              single day.
+            </div>
+          </div>
+          <div class="page-right">
+            <video
+              class="page-video"
+              src="./assets/page2.mp4"
+              autoplay
+              muted
+              loop
+              playsinline
+            ></video>
+          </div>
+        </div>
+        <div class="book-spread hidden" id="pg2">
+          <div class="page-left">
+            <div class="page-num">Page three</div>
+            <div class="note-title">Here is to many more</div>
+            <div class="note-body">
+              On your special day, I want you to know that you are deeply loved.
+              Not just today, but every ordinary Tuesday and every quiet evening
+              in between.<br /><br />Happy birthday, my beautiful Janet. Always
+              yours.
+            </div>
+          </div>
+          <div class="page-right">
+            <video
+              class="page-video"
+              src="./assets/page3.mp4"
+              autoplay
+              muted
+              loop
+              playsinline
+            ></video>
+          </div>
+        </div>
+      </div>
+      <div class="book-btn-row">
+        <button
+          class="bk-btn"
+          id="btnPrev"
+          onclick="goPage(curPage - 1)"
+          disabled
+        >
+          &#8592; Prev
+        </button>
+        <button class="bk-btn" id="btnNext" onclick="goPage(curPage + 1)">
+          Next &#8594;
+        </button>
+      </div>
+    </section>
+
+    <section id="s-heart">
+      <div class="heart-title" id="ht">A heart full of memories</div>
+      <div class="heart-sub" id="hs">for you, always</div>
+      <div class="heart-gallery" id="heartGallery"></div>
+    </section>
+    <div
+      class="gallery-overlay"
+      id="galleryOverlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Media preview"
+    >
+      <div class="gallery-viewer">
+        <button
+          class="gallery-close"
+          id="galleryClose"
+          aria-label="Close preview"
+        >
+          ×
+        </button>
+        <img id="galleryPreview" src="" alt="Selected photo preview" hidden />
+        <video
+          id="galleryVideo"
+          controls
+          playsinline
+          preload="metadata"
+          hidden
+        ></video>
+      </div>
+    </div>
+
+    <script>
+      const pc = document.getElementById("pc");
+      const ctx = pc.getContext("2d");
+      const audio = document.getElementById("bgMusic");
+      const musicIcon = document.getElementById("musicIcon");
+      let musicStarted = false;
+      let musicPlaying = false;
+
+      const pauseIcon = `<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>`;
+      const playIcon = `<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>`;
+
+      function startMusic() {
+        if (musicStarted) return;
+        musicStarted = true;
+        audio.volume = 0;
+        audio
+          .play()
+          .then(() => {
+            musicPlaying = true;
+            fadeIn();
+            musicIcon.innerHTML = pauseIcon;
+          })
+          .catch(() => {});
+      }
+
+      function fadeIn() {
+        let v = 0;
+        const t = setInterval(() => {
+          v = Math.min(v + 0.02, 0.5);
+          audio.volume = v;
+          if (v >= 0.5) clearInterval(t);
+        }, 80);
+      }
+
+      function toggleMusic() {
+        if (!musicStarted) {
+          startMusic();
+          return;
+        }
+        if (musicPlaying) {
+          audio.pause();
+          musicPlaying = false;
+          musicIcon.innerHTML = playIcon;
+        } else {
+          audio.play();
+          musicPlaying = true;
+          musicIcon.innerHTML = pauseIcon;
+        }
+      }
+
+      document.addEventListener("click", startMusic, { once: true });
+      document.addEventListener("touchstart", startMusic, { once: true });
+
+      function resizeCanvas() {
+        pc.width = pc.offsetWidth;
+        pc.height = pc.offsetHeight;
+      }
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+
+      class Particle {
+        constructor(init) {
+          this.reset();
+          if (init) this.y = Math.random() * pc.height;
+        }
+        reset() {
+          this.x = Math.random() * pc.width;
+          this.y = pc.height + 10;
+          this.vx = (Math.random() - 0.5) * 0.6;
+          this.vy = -(Math.random() * 0.8 + 0.3);
+          this.r = Math.random() * 2.5 + 0.5;
+          this.life = 1;
+          this.decay = Math.random() * 0.004 + 0.002;
+          const colors = [
+            "220,100,130",
+            "200,80,110",
+            "240,140,160",
+            "210,120,140",
+            "255,160,180",
+          ];
+          this.color = colors[Math.floor(Math.random() * colors.length)];
+        }
+        update() {
+          this.x += this.vx + Math.sin(Date.now() * 0.001 + this.x) * 0.15;
+          this.y += this.vy;
+          this.life -= this.decay;
+        }
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${this.color},${this.life * 0.5})`;
+          ctx.fill();
+        }
+      }
+
+      const pts = [];
+      for (let i = 0; i < 80; i++) pts.push(new Particle(true));
+      function animParticles() {
+        ctx.clearRect(0, 0, pc.width, pc.height);
+        pts.forEach((p) => {
+          p.update();
+          p.draw();
+          if (p.life <= 0 || p.y < -10) p.reset();
+        });
+        requestAnimationFrame(animParticles);
+      }
+      animParticles();
+
+      let curPage = 0;
+      function goPage(n) {
+        if (n < 0 || n > 2) return;
+        const prev = document.querySelector("#pg" + curPage + " video");
+        if (prev) prev.pause();
+        document.getElementById("pg" + curPage).classList.add("hidden");
+        curPage = n;
+        const el = document.getElementById("pg" + curPage);
+        el.classList.remove("hidden");
+        const vid = el.querySelector("video");
+        if (vid) {
+          vid.currentTime = 0;
+          vid.play();
+        }
+        document
+          .querySelectorAll(".book-dot")
+          .forEach((d, i) => d.classList.toggle("active", i === curPage));
+        document.getElementById("btnPrev").disabled = curPage === 0;
+        document.getElementById("btnNext").disabled = curPage === 2;
+      }
+
+      const GALLERY_ITEMS = [
+        {
+          type: "image",
+          src: "./assets/heart1.jpg",
+          caption: "Birthday memory 1",
+        },
+        {
+          type: "image",
+          src: "./assets/heart2.jpg",
+          caption: "Birthday memory 2",
+        },
+        {
+          type: "image",
+          src: "./assets/heart3.jpg",
+          caption: "Birthday memory 3",
+        },
+        {
+          type: "image",
+          src: "./assets/heart4.jpg",
+          caption: "Birthday memory 4",
+        },
+        {
+          type: "image",
+          src: "./assets/heart5.jpg",
+          caption: "Birthday memory 5",
+        },
+        {
+          type: "image",
+          src: "./assets/heart6.jpg",
+          caption: "Birthday memory 6",
+        },
+        {
+          type: "image",
+          src: "./assets/heart7.jpg",
+          caption: "Birthday memory 7",
+        },
+        {
+          type: "image",
+          src: "./assets/heart8.jpg",
+          caption: "Birthday memory 8",
+        },
+        {
+          type: "image",
+          src: "./assets/heart9.jpg",
+          caption: "Birthday memory 9",
+        },
+        {
+          type: "image",
+          src: "./assets/heart10.jpg",
+          caption: "Birthday memory 10",
+        },
+        {
+          type: "image",
+          src: "./assets/heart11.jpg",
+          caption: "Birthday memory 11",
+        },
+        {
+          type: "image",
+          src: "./assets/heart12.jpg",
+          caption: "Birthday memory 12",
+        },
+        {
+          type: "video",
+          src: "./assets/page4.mp4",
+          caption: "Birthday video 1",
+        },
+        {
+          type: "video",
+          src: "./assets/page5.mp4",
+          caption: "Birthday video 2",
+        },
+        {
+          type: "video",
+          src: "./assets/page6.mp4",
+          caption: "Birthday video 3",
+        },
+        {
+          type: "video",
+          src: "./assets/page7.mp4",
+          caption: "Birthday video 4",
+        },
+      ];
+
+      const gallery = document.getElementById("heartGallery");
+      const overlay = document.getElementById("galleryOverlay");
+      const previewImage = document.getElementById("galleryPreview");
+      const previewVideo = document.getElementById("galleryVideo");
+      const closeBtn = document.getElementById("galleryClose");
+
+      function openGallery(item) {
+        if (item.type === "video") {
+          previewImage.hidden = true;
+          previewVideo.hidden = false;
+          previewVideo.src = item.src;
+          previewVideo.play().catch(() => {});
+        } else {
+          previewVideo.hidden = true;
+          previewVideo.pause();
+          previewVideo.src = "";
+          previewImage.hidden = false;
+          previewImage.src = item.src;
+          previewImage.alt = item.caption;
+        }
+        overlay.classList.add("open");
+      }
+
+      function closeGallery() {
+        overlay.classList.remove("open");
+        previewImage.src = "";
+        previewVideo.pause();
+        previewVideo.src = "";
+      }
+
+      function renderGallery() {
+        GALLERY_ITEMS.forEach((item, index) => {
+          const figure = document.createElement("figure");
+          figure.className = "gallery-item";
+          const thumbClass =
+            item.type === "video" ? "gallery-thumb video" : "gallery-thumb";
+          figure.innerHTML = `
+      <div class="${thumbClass}">
+        ${item.type === "video" ? `<video muted autoplay loop playsinline preload="metadata" src="${item.src}"></video>` : `<img src="${item.src}" alt="${item.caption}">`}
+      </div>
+      <figcaption>${item.caption}</figcaption>
+    `;
+          figure.addEventListener("click", () => openGallery(item));
+          gallery.appendChild(figure);
+        });
+      }
+
+      closeBtn.addEventListener("click", closeGallery);
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) closeGallery();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeGallery();
+      });
+
+      renderGallery();
+    </script>
+  </body>
+</html>
